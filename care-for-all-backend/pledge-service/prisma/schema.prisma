@@ -5,10 +5,28 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Pledge {
+  id          String      @id @default(cuid())
+  campaignId  String
+  userId      String?     // registered user
+  guestEmail  String?     // for guest donors
+  amount      Int
+  status      PledgeStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+enum PledgeStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
 }
